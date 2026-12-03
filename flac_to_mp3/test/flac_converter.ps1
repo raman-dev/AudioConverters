@@ -73,7 +73,12 @@ write-host $out
 #if source is a file then output into same location but folder out_format/filename.out_format
 $isFile = (get-item $src).GetType() -ne [System.IO.DirectoryInfo]
 
-$outParent = (Split-Path -Path $src -Parent) +"out_" + $out
+$outParent = ""
+if ($isFile -eq $true){
+	$outParent = (Split-Path -Path $src -Parent) +"out_" + $out
+}else{
+	$outParent = $src +"\out_" + $out
+}
 
 if ($outParent[0] -eq ".") {
 	$outParent = $outParent.substring(1,$outParent.length - 1)
