@@ -74,12 +74,31 @@ write-host $out
 $isFile = (get-item $src).GetType() -ne [System.IO.DirectoryInfo]
 
 $outParent = (Split-Path -Path $src -Parent) +"out_" + $out
+
+if ($outParent[0] -eq ".") {
+	$outParent = $outParent.substring(1,$outParent.length - 1)
+}
+
 Write-Host ("outParent: " + $outParent)
+
+if ((Test-Path -Path $outParent) -eq $false){
+	New-Item $outParent -ItemType "directory"
+}
 
 if ($isFile -eq $true){
 	write-host "Src is a file!"
 	$file = get-item $src
 	$outFileName = $file.Name.substring(0,$file.Name.Length - 4) + $out
+	$outFilePath = ($outParent + "\" + $outFileName)
+	
+	write-host ("outFilePath = " + $outFilePath)
+	if ($out -eq "mp3"){
+		# write-host ("ffmpeg -i "+ $file.FullName +" -ar 44100 -b:a 320k "+$outFilePath)
+		ffmpeg -i $file.FullName -ar 44100 -b:a 320k $outFilePath
+	}else {
+		#is m4a
+		ffmpeg -i $file.FullName -map_metadata 0 -c:a aac -profile:a aac_low -b:a 320k -map 0:a:0 $outFilePath
+	}
 }else {
 	$files = Get-ChildItem ($src+"\\*.flac")
 	foreach ($file in $files){
@@ -87,6 +106,11 @@ if ($isFile -eq $true){
 		$outFileName = $file.Name.substring(0,$file.Name.Length - 4) + $out
 		$outFilePath = ($outParent + "\" + $outFileName)
 		#do conversion 
-		ffmpeg -i $file $outFilePath
+		if ($out -eq "mp3"){
+			ffmpeg -i $file.FullName -ar 44100 -b:a 320k $outFilePath
+		}else {
+			#is m4a
+			ffmpeg -i $file.FullName -map_metadata 0 -c:a aac -profile:a aac_low -b:a 320k -map 0:a:0 $outFilePath
+		}
 	}
 }
