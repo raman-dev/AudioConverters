@@ -77,10 +77,10 @@ $outParent = ""
 if ($isFile -eq $true){
 	$outParent = (Split-Path -Path $src -Parent) +"out_" + $out
 }else{
-	$outParent = $src +"\out_" + $out
+	$outParent = $src +"out_" + $out
 }
 
-if ($outParent[0] -eq ".") {
+if (($outParent[0] -eq ".") -and $isFile) {
 	$outParent = $outParent.substring(1,$outParent.length - 1)
 }
 
@@ -90,6 +90,7 @@ if ((Test-Path -Path $outParent) -eq $false){
 	New-Item $outParent -ItemType "directory"
 }
 
+# exit 
 if ($isFile -eq $true){
 	write-host "Src is a file!"
 	$file = get-item $src
