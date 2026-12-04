@@ -77,7 +77,7 @@ $outParent = ""
 if ($isFile -eq $true){
 	$outParent = (Split-Path -Path $src -Parent) +"out_" + $out
 }else{
-	$outParent = $src +"out_" + $out
+	$outParent = $src + $out + "_conversion"
 }
 
 if (($outParent[0] -eq ".") -and $isFile) {
